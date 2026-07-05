@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ギターコード譜面メーカー</title>
+<link rel="stylesheet" href="style.css">
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f6fed">
+
+<!-- iOS home screen support (Safari ignores most of the manifest spec) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="コード譜面">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-row">
+    <h1>ギターコード譜面メーカー</h1>
+    <div class="header-buttons">
+      <button id="btnCopy" title="コード進行をテキストとしてコピー">コピー</button>
+      <button id="btnPrint" title="印刷 / PDF保存">印刷</button>
+      <button id="btnClear" title="すべて削除">クリア</button>
+    </div>
+  </div>
+
+  <div class="controls-row">
+    <label class="field">
+      <span>タイトル</span>
+      <input type="text" id="songTitle" placeholder="曲名を入力">
+    </label>
+
+    <label class="field">
+      <span>キー(Key)</span>
+      <select id="keyRoot"></select>
+    </label>
+
+    <div class="segmented" id="keyModeGroup">
+      <button data-mode="major" class="mode-btn active">Major</button>
+      <button data-mode="minor" class="mode-btn">Minor</button>
+    </div>
+
+    <label class="field">
+      <span>テンポ (BPM)</span>
+      <input type="number" id="songTempo" placeholder="120" min="20" max="300" style="width:70px;">
+    </label>
+
+    <div class="transpose-group">
+      <span>移調</span>
+      <button id="btnTransposeDown">－</button>
+      <button id="btnTransposeUp">＋</button>
+    </div>
+
+    <label class="checkbox-field">
+      <input type="checkbox" id="toggleDiagrams" checked>
+      <span>コードの押さえ方を表示</span>
+    </label>
+  </div>
+</header>
+
+<section class="add-chord-panel">
+  <label class="field">
+    <span>ルート</span>
+    <select id="addRoot"></select>
+  </label>
+  <label class="field">
+    <span>コード種類</span>
+    <select id="addQuality"></select>
+  </label>
+  <label class="field">
+    <span>on / bass</span>
+    <select id="addBass"></select>
+  </label>
+  <button id="btnAddChord" class="primary">＋ コード追加</button>
+  <button id="btnAddBreak">改行</button>
+  <button id="btnAddLabel">セクション名 追加</button>
+</section>
+
+<div class="print-only" id="printHeader">
+  <h2 id="printTitle"></h2>
+  <div class="print-key" id="printKey"></div>
+</div>
+
+<main id="chordSequence" class="chord-sequence"></main>
+
+<p class="hint">
+  枠の色: <span class="legend-dot diatonic"></span>キーに含まれるコード（ダイアトニック） /
+  <span class="legend-dot non-diatonic"></span>キー外のコード<br>
+  ※ ダイアグラムは押さえ方の一例です（開放/バレーコードから自動生成、一部の特殊なコードは近似形になります）。
+</p>
+
+<section class="paste-panel">
+  <label class="field paste-field">
+    <span>コード進行をまとめて貼り付け（例: C G Am F / 1行ごとに改行 / [Aメロ] で見出し）</span>
+    <textarea id="pasteArea" placeholder="C G Am F&#10;[サビ]&#10;F G Em Am"></textarea>
+  </label>
+  <button id="btnImportPaste" class="primary">読み込んで追加</button>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>
