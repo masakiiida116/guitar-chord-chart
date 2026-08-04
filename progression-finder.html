@@ -1,0 +1,1085 @@
+<title>コード進行ファインダー ― セッション用早見帳</title>
+<style>
+  :root{
+    --page-bg:#f2f1ee;
+    --surface:#ffffff;
+    --surface-2:#e8e6df;
+    --ink:#1b1a17;
+    --ink-secondary:#5c5a54;
+    --ink-muted:#8a877e;
+    --hairline:rgba(11,11,11,0.14);
+    --accent:#9c7a2e;
+    --on-accent:#ffffff;
+    --accent-tint:#ece2cc;
+    --danger:#c23b3a;
+    --major-tint:rgba(42,120,214,0.14); --major-ink:#1f5fa8;
+    --minor-tint:rgba(180,60,60,0.13); --minor-ink:#a13c3c;
+    --shadow: 0 1px 2px rgba(20,18,14,0.06), 0 6px 18px rgba(20,18,14,0.07);
+    --serif: 'Hiragino Mincho ProN','Yu Mincho','Georgia',serif;
+    --sans: 'Hiragino Kaku Gothic ProN','Yu Gothic Medium','Yu Gothic','Segoe UI',sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --page-bg:#14161a; --surface:#1c1f24; --surface-2:#23262c; --ink:#f3f2ee;
+      --ink-secondary:#b4b2a9; --ink-muted:#8a877e; --hairline:rgba(255,255,255,0.14);
+      --accent:#d3a94f; --on-accent:#1b1a17; --accent-tint:#3a2f1a;
+      --major-tint:rgba(57,135,229,0.20); --major-ink:#8fc0f5;
+      --minor-tint:rgba(230,103,103,0.20); --minor-ink:#f0a3a3;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 22px rgba(0,0,0,0.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --page-bg:#14161a; --surface:#1c1f24; --surface-2:#23262c; --ink:#f3f2ee;
+    --ink-secondary:#b4b2a9; --ink-muted:#8a877e; --hairline:rgba(255,255,255,0.14);
+    --accent:#d3a94f; --on-accent:#1b1a17; --accent-tint:#3a2f1a;
+    --major-tint:rgba(57,135,229,0.20); --major-ink:#8fc0f5;
+    --minor-tint:rgba(230,103,103,0.20); --minor-ink:#f0a3a3;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 22px rgba(0,0,0,0.35);
+  }
+  :root[data-theme="light"]{
+    --page-bg:#f2f1ee; --surface:#ffffff; --surface-2:#e8e6df; --ink:#1b1a17;
+    --ink-secondary:#5c5a54; --ink-muted:#8a877e; --hairline:rgba(11,11,11,0.14);
+    --accent:#9c7a2e; --on-accent:#ffffff; --accent-tint:#ece2cc;
+    --major-tint:rgba(42,120,214,0.14); --major-ink:#1f5fa8;
+    --minor-tint:rgba(180,60,60,0.13); --minor-ink:#a13c3c;
+    --shadow: 0 1px 2px rgba(20,18,14,0.06), 0 6px 18px rgba(20,18,14,0.07);
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--page-bg);color:var(--ink);font-family:var(--sans);line-height:1.5;}
+
+  .app-header{
+    background: linear-gradient(180deg,#232019,#161410);
+    color:#f4efe4;
+    padding:28px 24px 22px;
+    border-bottom:3px solid var(--accent);
+  }
+  @media (prefers-color-scheme: dark){ .app-header{ border-bottom-color:#c99a4a; } }
+  .app-header h1{
+    font-family:var(--serif);
+    font-weight:700;
+    font-size:clamp(22px,4vw,32px);
+    margin:0 0 6px;
+    letter-spacing:.02em;
+    text-wrap:balance;
+  }
+  .app-header p{
+    margin:0;
+    font-size:14px;
+    color:#cfc7b3;
+    max-width:64ch;
+  }
+
+  main{max-width:1180px;margin:0 auto;padding:22px 20px 100px;}
+
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--hairline);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    padding:18px 20px;
+    margin-bottom:20px;
+  }
+  .panel h2{
+    font-family:var(--serif);
+    font-size:16px;
+    margin:0 0 12px;
+    color:var(--ink);
+  }
+  .panel-header-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  .panel-header-row h2{ margin:0; }
+
+  button{ font-family:var(--sans); cursor:pointer; }
+  .btn{
+    padding:9px 18px;
+    border-radius:999px;
+    border:1px solid var(--hairline);
+    background:var(--surface-2);
+    color:var(--ink);
+    font-size:14px;
+    font-weight:600;
+    transition:transform .12s ease, filter .12s ease;
+  }
+  .btn:hover{filter:brightness(1.05);}
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{ background:var(--accent); color:var(--on-accent); border-color:transparent; }
+  .btn-ghost{ background:transparent; }
+  .btn-sm{ padding:6px 14px; font-size:13px; }
+
+  .custom-form-wrap{ margin-top:14px; padding-top:14px; border-top:1px solid var(--hairline); }
+  .custom-form-wrap[hidden]{ display:none; }
+  button:focus-visible, input:focus-visible, select:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  .hint{font-size:12px;color:var(--ink-muted);margin:0;}
+
+  .root-grid{ display:flex; flex-wrap:wrap; gap:8px; }
+  .root-btn{
+    min-width:52px;
+    padding:9px 4px;
+    border-radius:10px;
+    border:1px solid var(--hairline);
+    background:var(--page-bg);
+    color:var(--ink);
+    font-family:var(--serif);
+    font-weight:700;
+    font-size:15px;
+  }
+  .root-btn.active{ background:var(--accent); color:var(--on-accent); border-color:transparent; }
+
+  .tag-row{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:4px; }
+  .tag-chip{
+    padding:7px 14px;
+    border-radius:999px;
+    border:1px solid var(--hairline);
+    background:var(--page-bg);
+    color:var(--ink-secondary);
+    font-size:13px;
+    font-weight:600;
+  }
+  .tag-chip.active{ background:var(--accent-tint); border-color:var(--accent); color:var(--ink); }
+
+  .result-count{ font-size:13px; color:var(--ink-muted); margin:0 4px 12px; }
+
+  .segmented{ display:inline-flex; border:1px solid var(--hairline); border-radius:999px; overflow:hidden; }
+  .segmented button{
+    padding:8px 16px; border:none; background:var(--page-bg); color:var(--ink-secondary);
+    font-size:13px; font-weight:700;
+  }
+  .segmented button.active{ background:var(--accent); color:var(--on-accent); }
+  .segmented button + button{ border-left:1px solid var(--hairline); }
+
+  .form-grid{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:10px; }
+  .form-grid input[type="text"]{
+    flex:1 1 200px; min-width:160px; padding:10px 14px; border-radius:999px;
+    border:1px solid var(--hairline); background:var(--page-bg); color:var(--ink); font-size:14px;
+  }
+  select{
+    padding:9px 12px; border-radius:999px; border:1px solid var(--hairline);
+    background:var(--page-bg); color:var(--ink); font-size:14px;
+  }
+  .parse-status{ font-size:12px; color:var(--danger); min-height:16px; margin:0 0 4px; }
+  .form-success{ font-size:12px; color:var(--accent); min-height:16px; margin:0 0 4px; }
+
+  .cards-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:16px;
+  }
+  .prog-card{
+    background:var(--surface);
+    border:1px solid var(--hairline);
+    border-radius:12px;
+    box-shadow:var(--shadow);
+    padding:16px 18px;
+    animation:cardIn .2s ease;
+    position:relative;
+  }
+  @media (prefers-reduced-motion: reduce){ .prog-card{animation:none;} }
+  @keyframes cardIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+  .prog-card.spotlight{ outline:2px solid var(--accent); outline-offset:2px; }
+  .prog-card.is-custom{ border-color:var(--accent); }
+
+  .prog-title-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .prog-title{ font-family:var(--serif); font-weight:700; font-size:17px; margin:0 0 2px; }
+  .custom-del{ background:transparent; border:none; color:var(--ink-muted); font-size:15px; padding:2px 6px; border-radius:6px; line-height:1; }
+  .custom-del:hover{ color:var(--danger); background:var(--accent-tint); }
+  .prog-artist{ font-size:12px; color:var(--accent); font-weight:600; margin:0 0 6px; }
+  .prog-degrees{ font-size:12px; color:var(--ink-muted); margin:0 0 10px; font-variant-numeric:tabular-nums; }
+
+  .chord-strip{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:10px; }
+  .chord-strip .chip{
+    font-family:var(--serif); font-weight:700; font-size:16px;
+    padding:6px 12px; border-radius:8px;
+    background:var(--surface-2); border:1px solid var(--hairline);
+  }
+  .chord-strip .arrow{ color:var(--ink-muted); font-size:13px; }
+
+  .scale-wrap{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 10px; }
+  .scale-label{ font-size:12px; color:var(--ink-muted); }
+  .scale-badge{
+    display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:var(--ink);
+    background:var(--accent-tint); border-radius:999px; padding:4px 11px 4px 4px;
+  }
+  .scale-badge.is-major{ background:var(--major-tint); }
+  .scale-badge.is-minor{ background:var(--minor-tint); }
+  .scale-family{
+    font-size:10.5px; font-weight:700; border-radius:999px; padding:2px 8px;
+    background:var(--surface); color:var(--ink-secondary);
+  }
+  .scale-badge.is-major .scale-family{ color:var(--major-ink); }
+  .scale-badge.is-minor .scale-family{ color:var(--minor-ink); }
+
+  .scale-more-btn{
+    display:block; background:transparent; border:none; color:var(--accent);
+    font-size:12.5px; font-weight:700; padding:0 0 10px; text-align:left;
+  }
+  .scale-more-btn:hover{ text-decoration:underline; }
+  .scale-details{
+    display:flex; flex-direction:column; gap:8px;
+    margin:0 0 12px; padding:10px 12px; border-radius:10px; background:var(--page-bg);
+  }
+  .scale-details[hidden]{ display:none; }
+  .scale-detail-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .scale-notes{ font-size:12px; color:var(--ink-secondary); font-variant-numeric:tabular-nums; }
+
+  .prog-tags{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .prog-tags span{
+    font-size:11px; color:var(--ink-secondary);
+    background:var(--surface-2); border-radius:999px; padding:3px 9px;
+  }
+  .prog-note{ font-size:13px; color:var(--ink-secondary); margin:0 0 12px; }
+
+  .card-actions{ display:flex; gap:8px; align-items:center; }
+  .copy-msg{ font-size:12px; color:var(--accent); min-width:80px; }
+
+  .empty-state{ text-align:center; color:var(--ink-muted); padding:40px 0; font-size:14px; }
+
+  footer.credit{ text-align:center; font-size:11px; color:var(--ink-muted); padding:0 20px 20px; }
+
+  .panel-desc{ font-size:13px; color:var(--ink-secondary); margin:0 0 12px; }
+  .mood-textarea{
+    width:100%; min-height:110px; padding:12px 14px; border-radius:12px; box-sizing:border-box;
+    border:1px solid var(--hairline); background:var(--page-bg); color:var(--ink);
+    font-family:var(--sans); font-size:14px; line-height:1.6; resize:vertical;
+  }
+  .mood-actions{ display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+  .mood-result{ font-size:13px; color:var(--ink-secondary); margin:10px 4px 0; min-height:18px; }
+  .mood-result .tag-hit{ color:var(--accent); font-weight:700; }
+</style>
+
+<div class="app-header">
+  <h1>コード進行ファインダー</h1>
+  <p>歌詞や雰囲気の文章から、あるいはキーと雰囲気タグから、フリーセッションで使えるコード進行の候補がすぐ並びます。4つ/8つの長さも切り替えできます。</p>
+</div>
+
+<main>
+  <section class="panel">
+    <h2>✍️ 歌詞・雰囲気から提案</h2>
+    <p class="panel-desc">歌詞の一部や「切なくて疾走感のある感じ」のような雰囲気の説明文を貼り付けると、含まれる言葉から雰囲気タグを自動検出して下の絞り込みに反映します。</p>
+    <textarea id="moodTextInput" class="mood-textarea" placeholder="例）&#10;夜の街を走り抜けて 君のことを想ってた&#10;もう届かない声がまだ胸の奥で叫んでる&#10;&#10;または「切なくて壮大な感じの曲にしたい」のような一言でもOK"></textarea>
+    <div class="mood-actions">
+      <button class="btn btn-primary" id="moodAnalyzeBtn" type="button">🔍 タグを検出して絞り込む</button>
+      <button class="btn btn-ghost btn-sm" id="moodClearBtn" type="button">クリア</button>
+    </div>
+    <p class="mood-result" id="moodResult"></p>
+  </section>
+
+  <section class="panel">
+    <h2>キー</h2>
+    <div class="root-grid" id="rootGrid"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header-row">
+      <h2>雰囲気で絞り込む</h2>
+      <span class="segmented" id="lengthToggle">
+        <button type="button" data-len="4">4つ</button>
+        <button type="button" data-len="8">8つ</button>
+      </span>
+    </div>
+    <div class="tag-row" id="tagRow"></div>
+    <p class="hint">タグは複数選択できます（OR検索）。何も選ばなければ全件表示。</p>
+  </section>
+
+  <section class="panel">
+    <button class="btn btn-ghost btn-sm" id="customToggleBtn" type="button">＋ 自分の進行を登録</button>
+    <div class="custom-form-wrap" id="customFormWrap" hidden>
+      <h2>自分の進行を登録</h2>
+      <div class="form-grid">
+        <input type="text" id="customTitle" placeholder="進行の名前（例: マイお気に入り進行）" autocomplete="off">
+        <select id="customBaseRoot" aria-label="この進行を入力するキー"></select>
+      </div>
+      <div class="form-grid">
+        <input type="text" id="customChords" placeholder="コードをカンマ区切りで入力（例: C, G, Am, F）" autocomplete="off">
+      </div>
+      <div class="form-grid">
+        <input type="text" id="customTags" placeholder="雰囲気タグ（カンマ区切り、任意。例: おしゃれ, 深夜）" autocomplete="off">
+      </div>
+      <div class="form-grid">
+        <input type="text" id="customScale" placeholder="使えるスケール（任意、カンマ区切りで複数可。例: Cメジャースケール, Aマイナーペンタトニック）" autocomplete="off">
+        <button class="btn btn-primary" id="customAddBtn">登録</button>
+      </div>
+      <p class="parse-status" id="customParseStatus"></p>
+      <p class="form-success" id="customSuccess"></p>
+      <p class="hint">対応コード: メジャー / m / 5 / 6 / m6 / 7 / maj7 / m7 / dim / dim7 / m7b5 / aug / sus2 / sus4 / 9 / maj9 / m9 / add9。「入力するキー」を基準に、選んだキーへ自動で移調表示されます。2〜8個のコードを登録できます。</p>
+    </div>
+  </section>
+
+  <p class="result-count" id="resultCount"></p>
+
+  <section class="cards-grid" id="cardsGrid"></section>
+</main>
+
+<footer class="credit">コード名は「コード譜メーカー」のクイック入力欄にそのまま貼り付けできます。</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  const ROOT_NAMES = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+  const NOTE_PC = {
+    C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,
+    G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11
+  };
+  const VALID_QUALITIES = new Set(['','m','5','6','m6','7','maj7','m7','dim','dim7','m7b5','aug','sus2','sus4','9','maj9','m9','add9']);
+
+  const SCALE_TYPES = {
+    major:            { label:'メジャースケール（アイオニアン）',              family:'major', intervals:[0,2,4,5,7,9,11] },
+    minor:            { label:'ナチュラルマイナースケール（エオリアン）',      family:'minor', intervals:[0,2,3,5,7,8,10] },
+    dorian:           { label:'ドリアンスケール',                            family:'minor', intervals:[0,2,3,5,7,9,10] },
+    mixolydian:       { label:'ミクソリディアンスケール',                    family:'major', intervals:[0,2,4,5,7,9,10] },
+    lydian:           { label:'リディアンスケール',                          family:'major', intervals:[0,2,4,6,7,9,11] },
+    phrygian:         { label:'フリジアンスケール',                          family:'minor', intervals:[0,1,3,5,7,8,10] },
+    phrygianDominant: { label:'フリジアン・ドミナント（スパニッシュスケール）',  family:'minor', intervals:[0,1,4,5,7,8,10] },
+    harmonicMinor:    { label:'ハーモニックマイナースケール',                family:'minor', intervals:[0,2,3,5,7,8,11] },
+    melodicMinor:     { label:'メロディックマイナースケール',                family:'minor', intervals:[0,2,3,5,7,9,11] },
+    blues:            { label:'ブルーススケール',                            family:'minor', intervals:[0,3,5,6,7,10] },
+    majorPentatonic:  { label:'メジャーペンタトニック',                      family:'major', intervals:[0,2,4,7,9] },
+    minorPentatonic:  { label:'マイナーペンタトニック',                      family:'minor', intervals:[0,3,5,7,10] }
+  };
+  const FAMILY_LABEL = { major:'メジャーキー', minor:'マイナーキー' };
+
+  function scaleNoteNames(rootPc, offsetSt, type){
+    const pc = ((rootPc + offsetSt) % 12 + 12) % 12;
+    return SCALE_TYPES[type].intervals.map(iv => ROOT_NAMES[(pc + iv) % 12]);
+  }
+
+  // Each progression: chords/degrees defined as arrays of the SAME length (the progression's
+  // natural length, usually 4, 8 for canon). The 4/8 toggle re-samples this array cyclically,
+  // so a 4-chord loop shown "8つ" just plays through twice, and canon's 8-chord phrase shown
+  // "4つ" naturally shows its first half.
+  const PROGRESSIONS = [
+    { id:'oudou', title:'王道進行', degrees:['IV','V','iii','vi'], tags:['王道','切ない','エモい'],
+      chords:[{st:5,q:''},{st:7,q:''},{st:4,q:'m'},{st:9,q:'m'}], scales:[{st:0,type:'major'},{st:9,type:'minorPentatonic'}],
+      note:'J-POPで最も多用される黄金パターン。切なさと高揚感が同居する。' },
+    { id:'komuro', title:'小室進行', degrees:['vi','IV','V','I'], tags:['王道','疾走感'],
+      chords:[{st:9,q:'m'},{st:5,q:''},{st:7,q:''},{st:0,q:''}], scales:[{st:0,type:'major'},{st:9,type:'minorPentatonic'}],
+      note:'90年代J-POPの定番。マイナー始まりで一気に開ける。' },
+    { id:'axis', title:'アクシス進行', degrees:['I','V','vi','IV'], tags:['王道','疾走感'],
+      chords:[{st:0,q:''},{st:7,q:''},{st:9,q:'m'},{st:5,q:''}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'世界中のヒット曲に使われる「4つのコード」。明るく前向きな定番中の定番。' },
+    { id:'threechord', title:'スリーコードロック', degrees:['I','IV','V','IV'], tags:['王道','疾走感'],
+      chords:[{st:0,q:''},{st:5,q:''},{st:7,q:''},{st:5,q:''}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'スリーコードだけで押し切るロック/カントリーの基本形。' },
+    { id:'canon', title:'カノン進行', degrees:['I','V','vi','iii','IV','I','IV','V'], tags:['壮大','王道'],
+      chords:[{st:0,q:''},{st:7,q:''},{st:9,q:'m'},{st:4,q:'m'},{st:5,q:''},{st:0,q:''},{st:5,q:''},{st:7,q:''}], scales:[{st:0,type:'major'},{st:9,type:'minorPentatonic'}],
+      note:'パッヘルベルのカノン由来。壮大でゆったり感動的な流れ。' },
+    { id:'climax', title:'壮大サビ進行', degrees:['I','iii','IV','V'], tags:['壮大','王道'],
+      chords:[{st:0,q:''},{st:4,q:'m'},{st:5,q:''},{st:7,q:''}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'サビ頭で一気に開けるスケール感のある進行。' },
+    { id:'balladclimb', title:'バラード上昇進行', degrees:['I','ii','iii','IV'], tags:['壮大','エモい'],
+      chords:[{st:0,q:''},{st:2,q:'m'},{st:4,q:'m'},{st:5,q:''}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'ベースが階段状に上昇し、サビ前の高まりを作る。' },
+    { id:'hopeful', title:'希望進行', degrees:['vi','IV','I','V'], tags:['エモい','王道'],
+      chords:[{st:9,q:'m'},{st:5,q:''},{st:0,q:''},{st:7,q:''}], scales:[{st:0,type:'major'},{st:9,type:'minorPentatonic'}],
+      note:'マイナーで始まり希望へ向かうロールアウト。バラードのAメロで人気。' },
+    { id:'marusa', title:'丸サ進行', degrees:['IVmaj7','III7','vim7','I'], tags:['おしゃれ','ジャジー'],
+      chords:[{st:5,q:'maj7'},{st:4,q:'7'},{st:9,q:'m7'},{st:0,q:''}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'IIIをドミナント7thに変えた下降ベースが効く、シティポップ〜おしゃれ系の定番。' },
+    { id:'jazz2us', title:'Just The 2 of Us進行', degrees:['IVmaj7','III7','vim7','I7'], tags:['おしゃれ','ジャジー','エモい'],
+      chords:[{st:5,q:'maj7'},{st:4,q:'7'},{st:9,q:'m7'},{st:0,q:'7'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'丸サ進行の親戚。ラストをI7にしてジャジーな解決感を強める。' },
+    { id:'turnaround', title:'循環コード', degrees:['I','vi','ii','V7'], tags:['おしゃれ','ジャジー'],
+      chords:[{st:0,q:''},{st:9,q:'m'},{st:2,q:'m'},{st:7,q:'7'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'ジャズスタンダードの基本ターンアラウンド。セッションでの合わせやすさ抜群。' },
+    { id:'chillloop', title:'チルドリームループ', degrees:['Imaj7','IVmaj7','iim7','V7'], tags:['チル','おしゃれ'],
+      chords:[{st:0,q:'maj7'},{st:5,q:'maj7'},{st:2,q:'m7'},{st:7,q:'7'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'漂うように浮遊感のあるループ。フリーセッションのイントロにも。' },
+    { id:'lofi', title:'Lo-fiチルループ', degrees:['Imaj7','vim7','iim7','V7'], tags:['チル','おしゃれ'],
+      chords:[{st:0,q:'maj7'},{st:9,q:'m7'},{st:2,q:'m7'},{st:7,q:'7'}], scales:[{st:0,type:'major'},{st:9,type:'minorPentatonic'}],
+      note:'lofi hip hop的な脱力ループ。何周でも回していられる。' },
+    { id:'dorianchill', title:'ドリアンチルヴァンプ', degrees:['im7','IV7','im7','IV7'], tags:['チル','ミステリアス'],
+      chords:[{st:0,q:'m7'},{st:5,q:'7'},{st:0,q:'m7'},{st:5,q:'7'}], scales:[{st:0,type:'dorian'},{st:0,type:'minorPentatonic'}],
+      note:'マイナー上でIVがメジャーになるドリアン特有の浮遊感。' },
+    { id:'waltz', title:'郷愁ワルツ進行', degrees:['I','vi','IV','ii'], tags:['ノスタルジック','チル'],
+      chords:[{st:0,q:''},{st:9,q:'m'},{st:5,q:''},{st:2,q:'m'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'ゆったり回る郷愁感のある進行。' },
+    { id:'oldies', title:'ノスタルジック進行', degrees:['I','vi','IV','V'], tags:['ノスタルジック','王道'],
+      chords:[{st:0,q:''},{st:9,q:'m'},{st:5,q:''},{st:7,q:''}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'50年代ドゥーワップ由来。オールディーズな甘さが出る。' },
+    { id:'fiftiesend', title:'ノスタルジック終止', degrees:['I','IV','I','V'], tags:['ノスタルジック'],
+      chords:[{st:0,q:''},{st:5,q:''},{st:0,q:''},{st:7,q:''}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'素朴な出入り。フォークやアコースティック弾き語りに。' },
+    { id:'blues', title:'ブルース進行（前半）', degrees:['I7','IV7','I7','V7'], tags:['ブルージー'],
+      chords:[{st:0,q:'7'},{st:5,q:'7'},{st:0,q:'7'},{st:7,q:'7'}], scales:[{st:0,type:'blues'},{st:0,type:'mixolydian'}],
+      note:'12小節ブルースの前半をループ。セッションの鉄板の合図。' },
+    { id:'shuffleblues', title:'シャッフルブルース', degrees:['I7','IV7','V7','IV7'], tags:['ブルージー'],
+      chords:[{st:0,q:'7'},{st:5,q:'7'},{st:7,q:'7'},{st:5,q:'7'}], scales:[{st:0,type:'blues'},{st:0,type:'mixolydian'}],
+      note:'IV-Vの往復でシャッフルのノリを出しやすい。' },
+    { id:'bluesturn', title:'ジャズブルースターンバック', degrees:['I7','VI7','ii7','V7'], tags:['ジャジー','ブルージー'],
+      chords:[{st:0,q:'7'},{st:9,q:'7'},{st:2,q:'m7'},{st:7,q:'7'}], scales:[{st:0,type:'blues'},{st:0,type:'major'}],
+      note:'セカンダリードミナントで折り返すジャズブルースのターンバック。' },
+    { id:'mixorock', title:'ミクソリディアン疾走進行', degrees:['I5','bVII5','IV5','I5'], tags:['疾走感'],
+      chords:[{st:0,q:'5'},{st:10,q:'5'},{st:5,q:'5'},{st:0,q:'5'}], scales:[{st:0,type:'mixolydian'},{st:0,type:'minorPentatonic'}],
+      note:'パワーコードで駆け抜けるロック/パンク系の推進力。' },
+    { id:'minorrot', title:'マイナー循環進行', degrees:['i','VI','III','VII'], tags:['切ない','エモい','王道'],
+      chords:[{st:0,q:'m'},{st:8,q:''},{st:3,q:''},{st:10,q:''}], scales:[{st:0,type:'minor'},{st:0,type:'minorPentatonic'}],
+      note:'マイナーキー版の王道循環。i(マイナー)スタートでセンチメンタルに。' },
+    { id:'andalusian', title:'アンダルシア進行', degrees:['i','VII','VI','V'], tags:['ミステリアス','ダーク'],
+      chords:[{st:0,q:'m'},{st:10,q:''},{st:8,q:''},{st:7,q:''}], scales:[{st:0,type:'phrygianDominant'},{st:0,type:'harmonicMinor'}],
+      note:'フラメンコ由来の下降進行。緊張感と情熱的な響き。' },
+    { id:'mysterywhole', title:'ミステリアス平行進行', degrees:['i','bVII','bVI','bVII'], tags:['ミステリアス','ダーク'],
+      chords:[{st:0,q:'m'},{st:10,q:''},{st:8,q:''},{st:10,q:''}], scales:[{st:0,type:'minor'},{st:0,type:'minorPentatonic'}],
+      note:'解決しないまま漂う浮遊感。ダークで映画的な雰囲気。' },
+    { id:'minorjazzturn', title:'マイナーii-V-i', degrees:['iiø7','V7','i','i'], tags:['ジャジー','ダーク','切ない'],
+      chords:[{st:2,q:'m7b5'},{st:7,q:'7'},{st:0,q:'m'},{st:0,q:'m'}], scales:[{st:0,type:'harmonicMinor'},{st:0,type:'minor'}],
+      note:'マイナー調のジャズ定番ターンアラウンド。緊張から暗く着地。' },
+    { id:'darkvamp', title:'ダークマイナーヴァンプ', degrees:['i','bII','i','bII'], tags:['ダーク','ミステリアス'],
+      chords:[{st:0,q:'m'},{st:1,q:''},{st:0,q:'m'},{st:1,q:''}], scales:[{st:0,type:'phrygian'},{st:0,type:'minorPentatonic'}],
+      note:'フリジアン特有の半音の緊張感。ダークなセッションの入り口に。' },
+    { id:'dakarada', title:'だからだ進行', degrees:['I','iii','IV','iv'], tags:['切ない','エモい'],
+      chords:[{st:0,q:''},{st:4,q:'m'},{st:5,q:''},{st:5,q:'m'}], scales:[{st:0,type:'major'},{st:9,type:'minorPentatonic'}],
+      note:'IV→iv（同主調のマイナーサブドミナント借用）で切なさが一気に増す。' },
+    { id:'sadbase', title:'下降ベースの切ない進行', degrees:['I','viidim','vi','V'], tags:['切ない','エモい'],
+      chords:[{st:0,q:''},{st:11,q:'dim'},{st:9,q:'m'},{st:7,q:''}], scales:[{st:0,type:'major'},{st:9,type:'minorPentatonic'}],
+      note:'ベースがI→VII→VIと滑り落ちる、バラードで多用される流れ。' },
+    { id:'funkvamp', title:'ファンクワンコード', degrees:['i7','i7','IV7','i7'], tags:['ファンク','チル'],
+      chords:[{st:0,q:'m7'},{st:0,q:'m7'},{st:5,q:'7'},{st:0,q:'m7'}], scales:[{st:0,type:'dorian'},{st:0,type:'minorPentatonic'}],
+      note:'1つのマイナーコードで引っ張り、たまにIV7を挟むファンクの基本ヴァンプ。' },
+    { id:'funkdom', title:'ファンクドミナントループ', degrees:['I7','IV7','I7','bVII7'], tags:['ファンク','ブルージー'],
+      chords:[{st:0,q:'7'},{st:5,q:'7'},{st:0,q:'7'},{st:10,q:'7'}], scales:[{st:0,type:'mixolydian'},{st:0,type:'majorPentatonic'}],
+      note:'全部ドミナント7thで押し切る、ブラス隊が映えるファンク定番ループ。' },
+    { id:'funkminor', title:'ファンクマイナーワンコード', degrees:['im7','im7','ivm7','im7'], tags:['ファンク','ダーク'],
+      chords:[{st:0,q:'m7'},{st:0,q:'m7'},{st:5,q:'m7'},{st:0,q:'m7'}], scales:[{st:0,type:'minor'},{st:0,type:'minorPentatonic'}],
+      note:'i7とiv7の往復だけで作る、ダークでタイトなファンクグルーヴ。' },
+    { id:'bossa', title:'ボサノバii-V-I', degrees:['iim7','V7','Imaj7','Imaj7'], tags:['ラテン','ジャジー','チル'],
+      chords:[{st:2,q:'m7'},{st:7,q:'7'},{st:0,q:'maj7'},{st:0,q:'maj7'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'ボサノバ/ジャズのii-V-Iをそのままループに。落ち着いたセッション導入に。' },
+    { id:'latinminor', title:'ラテンマイナー循環', degrees:['i','iv','V7','i'], tags:['ラテン','切ない'],
+      chords:[{st:0,q:'m'},{st:5,q:'m'},{st:7,q:'7'},{st:0,q:'m'}], scales:[{st:0,type:'harmonicMinor'},{st:0,type:'minor'}],
+      note:'ハーモニックマイナーのV7で締める、情熱的なラテン/フラメンコ調。' },
+    { id:'latinsad', title:'ラテンマイナー悲哀進行', degrees:['i','V7','i','iv'], tags:['ラテン','切ない'],
+      chords:[{st:0,q:'m'},{st:7,q:'7'},{st:0,q:'m'},{st:5,q:'m'}], scales:[{st:0,type:'harmonicMinor'},{st:0,type:'minor'}],
+      note:'短調のドミナントで揺れる、切なさと情熱が混ざるラテンバラード風。' },
+    { id:'gospelwalkup', title:'ゴスペルウォークアップ', degrees:['I','I7','IV','iv'], tags:['ゴスペル','エモい'],
+      chords:[{st:0,q:''},{st:0,q:'7'},{st:5,q:''},{st:5,q:'m'}], scales:[{st:0,type:'major'},{st:9,type:'minorPentatonic'}],
+      note:'IのドミナントセブンスでIVへ滑り込み、ivで切なく着地するゴスペル/ソウルの常套句。' },
+    { id:'gospelcadence', title:'ゴスペル終止', degrees:['IV','iv','I','I'], tags:['ゴスペル','壮大'],
+      chords:[{st:5,q:''},{st:5,q:'m'},{st:0,q:''},{st:0,q:''}], scales:[{st:0,type:'major'},{st:9,type:'minorPentatonic'}],
+      note:'IV→ivの同主調借用で締める、教会音楽由来のアーメン終止的な響き。' },
+    { id:'gospelchoir', title:'ゴスペルクワイア終止', degrees:['ii7','V7','I','vi'], tags:['ゴスペル','壮大'],
+      chords:[{st:2,q:'m7'},{st:7,q:'7'},{st:0,q:''},{st:9,q:'m'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'コーラス隊が分厚く重なるような、壮大な終止感のある進行。' },
+    { id:'edmdrive', title:'EDMマイナードライブ', degrees:['i','VI','VII','i'], tags:['ダンス','疾走感'],
+      chords:[{st:0,q:'m'},{st:8,q:''},{st:10,q:''},{st:0,q:'m'}], scales:[{st:0,type:'minor'},{st:0,type:'minorPentatonic'}],
+      note:'解決を急がずループし続ける、ダンスミュージックのビルドにぴったり。' },
+    { id:'futurebass', title:'future bass的浮遊進行', degrees:['IVmaj7','V','iii7','vi'], tags:['ダンス','おしゃれ','エモい'],
+      chords:[{st:5,q:'maj7'},{st:7,q:''},{st:4,q:'m7'},{st:9,q:'m'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'メジャー7thの浮遊感とマイナーの切なさを行き来する、フューチャーベース風。' },
+    { id:'proghouse', title:'プログレッシブハウス進行', degrees:['vi','V','IV','V'], tags:['ダンス','エモい'],
+      chords:[{st:9,q:'m'},{st:7,q:''},{st:5,q:''},{st:7,q:''}], scales:[{st:9,type:'minor'},{st:0,type:'majorPentatonic'}],
+      note:'徐々に高まりながらループする、ビルドアップ向きの進行。' },
+    { id:'secdom', title:'セカンダリードミナント進行', degrees:['I','V7/ii','ii','V7'], tags:['ジャジー','おしゃれ'],
+      chords:[{st:0,q:''},{st:9,q:'7'},{st:2,q:'m'},{st:7,q:'7'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'iiに向かうセカンダリードミナントを挟み、洒落た浮遊感を出す。' },
+    { id:'tritonesub', title:'トライトーン代理進行（裏コード）', degrees:['iim7','bII7','I','I'], tags:['ジャジー','ミステリアス'],
+      chords:[{st:2,q:'m7'},{st:1,q:'7'},{st:0,q:''},{st:0,q:''}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'V7の代わりに三全音上のドミナントを使う「裏コード」。半音で滑り込む洒落た着地。' },
+    { id:'passingdim', title:'パッシングディミニッシュ進行', degrees:['I','#idim7','ii','V7'], tags:['ジャジー','ノスタルジック'],
+      chords:[{st:0,q:''},{st:1,q:'dim7'},{st:2,q:'m'},{st:7,q:'7'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'I→iiの間に経過的なディミニッシュを挟む、スタンダードジャズやストライドピアノの技法。' },
+    { id:'metalpower', title:'メタル的パワーコード', degrees:['i5','bVI5','bVII5','i5'], tags:['ダーク','疾走感'],
+      chords:[{st:0,q:'5'},{st:8,q:'5'},{st:10,q:'5'},{st:0,q:'5'}], scales:[{st:0,type:'minor'},{st:0,type:'minorPentatonic'}],
+      note:'ナチュラルマイナーのパワーコードで畳みかける、ヘヴィな疾走感。' },
+    { id:'triadup', title:'トライアド上昇進行', degrees:['I','ii','IV','V'], tags:['壮大','王道'],
+      chords:[{st:0,q:''},{st:2,q:'m'},{st:5,q:''},{st:7,q:''}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'ルートが階段状に上がる、スケール感のある壮大な流れ。' },
+    { id:'maj7chain', title:'浮遊感メジャー7ループ', degrees:['Imaj7','iiim7','vim7','iim7'], tags:['チル','おしゃれ'],
+      chords:[{st:0,q:'maj7'},{st:4,q:'m7'},{st:9,q:'m7'},{st:2,q:'m7'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'メジャー7th〜マイナー7thを渡り歩く、夢見心地なループ。' },
+    { id:'neosoul', title:'ネオソウル進行', degrees:['iim9','V7','Imaj9','vim9'], tags:['おしゃれ','チル','ジャジー'],
+      chords:[{st:2,q:'m9'},{st:7,q:'7'},{st:0,q:'maj9'},{st:9,q:'m9'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'テンションを重ねた9th系コードで作る、ネオソウル/R&B的な洒落た響き。' },
+
+    { id:'std_autumnleaves', title:'枯葉（Autumn Leaves）', artist:'Joseph Kosma', degrees:['iim7','V7','Imaj7','IVmaj7','viiø7','III7','vi','vi'], fixedLength:true, tags:['定番曲','ジャジー','ノスタルジック'],
+      chords:[{st:2,q:'m7'},{st:7,q:'7'},{st:0,q:'maj7'},{st:5,q:'maj7'},{st:11,q:'m7b5'},{st:4,q:'7'},{st:9,q:'m'},{st:9,q:'m'}], scales:[{st:0,type:'major'},{st:9,type:'minor'}],
+      note:'セッションで最初に合わせる定番。ii-V-Iの連続で理論の練習にも最適。' },
+    { id:'std_flymetothemoon', title:'Fly Me to the Moon', artist:'Bart Howard', degrees:['vim7','iim7','V7','Imaj7','IVmaj7','viiø7','III7','vim7'], fixedLength:true, tags:['定番曲','ジャジー'],
+      chords:[{st:9,q:'m7'},{st:2,q:'m7'},{st:7,q:'7'},{st:0,q:'maj7'},{st:5,q:'maj7'},{st:11,q:'m7b5'},{st:4,q:'7'},{st:9,q:'m7'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'5度圏を descending する循環コードの教科書。ボーカルセッションでも人気。' },
+    { id:'std_bluebossa', title:'Blue Bossa', artist:'Kenny Dorham', degrees:['i7','iv7','iiø7','V7','i7','biiim7','bVI7','bIImaj7','iiø7','V7','i7'], fixedLength:true, tags:['定番曲','ラテン','ジャジー'],
+      chords:[{st:0,q:'m7'},{st:5,q:'m7'},{st:2,q:'m7b5'},{st:7,q:'7'},{st:0,q:'m7'},{st:3,q:'m7'},{st:8,q:'7'},{st:1,q:'maj7'},{st:2,q:'m7b5'},{st:7,q:'7'},{st:0,q:'m7'}], scales:[{st:0,type:'harmonicMinor'},{st:0,type:'minor'}],
+      note:'16小節フル形（前半のCm7に戻る所〜転調パート〜終止）を通しで収録。' },
+    { id:'std_atrain', title:'Take the A Train', artist:'Billy Strayhorn', degrees:['I6','II7','iim7','V7','IV','II7','iim7','V7'], fixedLength:true, tags:['定番曲','ジャジー'],
+      chords:[{st:0,q:'6'},{st:2,q:'7'},{st:2,q:'m7'},{st:7,q:'7'},{st:5,q:''},{st:2,q:'7'},{st:2,q:'m7'},{st:7,q:'7'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'A部（I→II7のクロマチックな響き）にブリッジ（IVから始まりii-V7で戻る部分）を加えて収録。' },
+    { id:'std_sowhat', title:'So What', artist:'Miles Davis', degrees:['im7','im7','im7','im7','bIIm7','bIIm7','im7','im7'], fixedLength:true, tags:['定番曲','ミステリアス','チル'],
+      chords:[{st:0,q:'m7'},{st:0,q:'m7'},{st:0,q:'m7'},{st:0,q:'m7'},{st:1,q:'m7'},{st:1,q:'m7'},{st:0,q:'m7'},{st:0,q:'m7'}], scales:[{st:0,type:'dorian'},{st:0,type:'minorPentatonic'}],
+      note:'モードジャズの金字塔。半音上のm7への移動が唯一の動き。' },
+    { id:'std_rhythmchanges', title:'I Got Rhythm（リズムチェンジ）', artist:'George Gershwin', degrees:['I','VI7','iim7','V7','III7','VI7','II7','V7'], fixedLength:true, tags:['定番曲','ジャジー','疾走感'],
+      chords:[{st:0,q:''},{st:9,q:'7'},{st:2,q:'m7'},{st:7,q:'7'},{st:4,q:'7'},{st:9,q:'7'},{st:2,q:'7'},{st:7,q:'7'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'A部のI-VI7-ii-V7に、5度圏で下降する有名なブリッジ（III7-VI7-II7-V7）を加えて収録。' },
+    { id:'std_sweethomechicago', title:'Sweet Home Chicago', artist:'Robert Johnson', degrees:['I7','IV7','I7','I7','IV7','IV7','I7','I7','V7','IV7','I7','V7'], fixedLength:true, tags:['定番曲','ブルージー'],
+      chords:[{st:0,q:'7'},{st:5,q:'7'},{st:0,q:'7'},{st:0,q:'7'},{st:5,q:'7'},{st:5,q:'7'},{st:0,q:'7'},{st:0,q:'7'},{st:7,q:'7'},{st:5,q:'7'},{st:0,q:'7'},{st:7,q:'7'}], scales:[{st:0,type:'blues'},{st:0,type:'mixolydian'}],
+      note:'クイックチェンジの12小節ブルースをフルコーラス収録。合図で始まったらこれに乗るだけ。' },
+    { id:'std_stormymonday', title:'Stormy Monday', artist:'T-Bone Walker', degrees:['I9','IV9','I9','I9','IV9','IV9','I9','I9','V7','V7','I9','IV9','I9','V7'], fixedLength:true, tags:['定番曲','ブルージー','ジャジー'],
+      chords:[{st:0,q:'9'},{st:5,q:'9'},{st:0,q:'9'},{st:0,q:'9'},{st:5,q:'9'},{st:5,q:'9'},{st:0,q:'9'},{st:0,q:'9'},{st:7,q:'7'},{st:7,q:'7'},{st:0,q:'9'},{st:5,q:'9'},{st:0,q:'9'},{st:7,q:'7'}], scales:[{st:0,type:'blues'},{st:0,type:'major'}],
+      note:'原曲キーはG。9thを多用したスローブルースの12小節フォームを通しで収録。' },
+    { id:'std_prideandjoy', title:'Pride and Joy', artist:'Stevie Ray Vaughan', degrees:['I7','IV7','I7','I7','IV7','IV7','I7','I7','V7','IV7','I7','V7'], fixedLength:true, tags:['定番曲','ブルージー','疾走感'],
+      chords:[{st:0,q:'7'},{st:5,q:'7'},{st:0,q:'7'},{st:0,q:'7'},{st:5,q:'7'},{st:5,q:'7'},{st:0,q:'7'},{st:0,q:'7'},{st:7,q:'7'},{st:5,q:'7'},{st:0,q:'7'},{st:7,q:'7'}], scales:[{st:0,type:'blues'},{st:0,type:'mixolydian'}],
+      note:'テキサスシャッフルの定番。ノリの良いシャッフルビートで12小節ブルースを回す。' },
+    { id:'std_letitbe', title:'Let It Be', artist:'The Beatles', degrees:['I','V','vi','IV','I','V','IV','I'], fixedLength:true, tags:['定番曲','王道'],
+      chords:[{st:0,q:''},{st:7,q:''},{st:9,q:'m'},{st:5,q:''},{st:0,q:''},{st:7,q:''},{st:5,q:''},{st:0,q:''}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'ヴァースの8コードを通しで収録。歌モノセッションの導入にも。' },
+    { id:'std_standbyme', title:'Stand By Me', artist:'Ben E. King', degrees:['I','vi','IV','V'], fixedLength:true, tags:['定番曲','ノスタルジック'],
+      chords:[{st:0,q:''},{st:9,q:'m'},{st:5,q:''},{st:7,q:''}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'50年代進行で有名なベースラインが印象的な定番曲。' },
+    { id:'std_knockin', title:"Knockin' on Heaven's Door", artist:'Bob Dylan', degrees:['I','V','ii','I','V','IV'], fixedLength:true, tags:['定番曲','ノスタルジック'],
+      chords:[{st:0,q:''},{st:7,q:''},{st:2,q:'m'},{st:0,q:''},{st:7,q:''},{st:5,q:''}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'弾き語りセッションの超定番。コード3〜4個で覚えられる手軽さも人気の理由。' },
+    { id:'std_wonderwall', title:'Wonderwall', artist:'Oasis', degrees:['vim7','I','Vsus4','IIsus4','IVadd9','V','vim7','IVadd9','vim7','I','IIsus4'], fixedLength:true, tags:['定番曲','ノスタルジック','エモい'],
+      chords:[{st:9,q:'m7'},{st:0,q:''},{st:7,q:'sus4'},{st:2,q:'sus4'},{st:5,q:'add9'},{st:7,q:''},{st:9,q:'m7'},{st:5,q:'add9'},{st:9,q:'m7'},{st:0,q:''},{st:2,q:'sus4'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'ヴァース→プレコーラス→コーラスまで通しで収録（カポ2フレットの押さえ方基準）。' },
+    { id:'std_nowomannocry', title:'No Woman No Cry', artist:'Bob Marley', degrees:['I','V','vi','IV','I','IV','I','V'], fixedLength:true, tags:['定番曲','チル'],
+      chords:[{st:0,q:''},{st:7,q:''},{st:9,q:'m'},{st:5,q:''},{st:0,q:''},{st:5,q:''},{st:0,q:''},{st:7,q:''}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'レゲエセッションの大定番。ゆったりオフビートに乗せてループ。' },
+
+    { id:'std_feellikemakinlove', title:"Feel Like Makin' Love", artist:"D'Angelo", degrees:['ivm9','VII7','IIImaj9','bII7','I7','bVImaj9','vm7','ivm7','im7','bVImaj9','vm7','bII7','im7'], fixedLength:true, tags:['定番曲','ジャジー','チル'],
+      chords:[{st:5,q:'m9'},{st:10,q:'7'},{st:3,q:'maj9'},{st:1,q:'7'},{st:0,q:'7'},{st:8,q:'maj9'},{st:7,q:'m7'},{st:5,q:'m7'},{st:0,q:'m7'},{st:8,q:'maj9'},{st:7,q:'m7'},{st:1,q:'7'},{st:0,q:'m7'}], scales:[{st:0,type:'minor'},{st:0,type:'harmonicMinor'}],
+      note:'Voodoo収録版（キーBm）。ヴァースのジャジーな9th/13th進行と、コーラス2フレーズ分（Gmaj9-F#m7-Em7-Bm7 / Gmaj9-F#m7-C7-Bm7）を最後まで通しで収録。13thは近い9th/7thで簡略化。' },
+    { id:'std_thechicken', title:'The Chicken', artist:'Pee Wee Ellis / Jaco Pastorius', degrees:['I7','IV7','I7','IV7'], fixedLength:true, tags:['定番曲','ファンク'],
+      chords:[{st:0,q:'7'},{st:5,q:'7'},{st:0,q:'7'},{st:5,q:'7'}], scales:[{st:0,type:'mixolydian'},{st:0,type:'minorPentatonic'}],
+      note:'ファンクジャムの大定番。I7-IV7のヴァンプでソロ回しに最適。' },
+    { id:'std_cissystrut', title:'Cissy Strut', artist:'The Meters', degrees:['I9','IV9','I9','IV9'], fixedLength:true, tags:['定番曲','ファンク'],
+      chords:[{st:0,q:'9'},{st:5,q:'9'},{st:0,q:'9'},{st:5,q:'9'}], scales:[{st:0,type:'mixolydian'},{st:0,type:'minorPentatonic'}],
+      note:'ニューオーリンズファンクの金字塔。I9-IV9のシンプルなヴァンプでグルーヴ重視。' },
+    { id:'std_chameleon', title:'Chameleon', artist:'Herbie Hancock', degrees:['i7','IV7','i7','IV7'], fixedLength:true, tags:['定番曲','ファンク','ジャジー'],
+      chords:[{st:0,q:'m7'},{st:5,q:'7'},{st:0,q:'m7'},{st:5,q:'7'}], scales:[{st:0,type:'dorian'},{st:0,type:'minorPentatonic'}],
+      note:'ソロやジャムで実際に使われるのはこのi7-IV7ヴァンプが核。原曲にはこの他にブリッジ等の作編曲パートもあるが、資料により表記が食い違うため確実な部分のみ収録。' },
+    { id:'std_isntshelovely', title:"Isn't She Lovely", artist:'Stevie Wonder', degrees:['vim7','ii9','V9','I','IVmaj7','III7','vim7','ii7'], fixedLength:true, tags:['定番曲','ファンク','おしゃれ'],
+      chords:[{st:9,q:'m7'},{st:2,q:'9'},{st:7,q:'9'},{st:0,q:''},{st:5,q:'maj7'},{st:4,q:'7'},{st:9,q:'m7'},{st:2,q:'7'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'ヴァース〜コーラスを通しの8コードで収録。オンコード（A/B等）や#5系のテンションは近い形に簡略化。' },
+    { id:'std_justthetwoofus', title:'Just the Two of Us', artist:'Bill Withers & Grover Washington Jr.', degrees:['Imaj7','VII7','iiim7','iim7','V7','Imaj7','VII7','iiim7','biiim7','iim7','V7'], fixedLength:true, tags:['定番曲','おしゃれ','ジャジー'],
+      chords:[{st:0,q:'maj7'},{st:11,q:'7'},{st:4,q:'m7'},{st:2,q:'m7'},{st:7,q:'7'},{st:0,q:'maj7'},{st:11,q:'7'},{st:4,q:'m7'},{st:3,q:'m7'},{st:2,q:'m7'},{st:7,q:'7'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'ヴァースとコーラス（半音で下りるAbm7を挟む部分）を通しで収録。「丸サ進行」の由来としても有名。' },
+    { id:'std_sunny', title:'Sunny', artist:'Bobby Hebb', degrees:['vim7','II7','iim7','V7','Imaj7','IV7','viiø7','III7'], fixedLength:true, tags:['定番曲','ジャジー','切ない'],
+      chords:[{st:9,q:'m7'},{st:2,q:'7'},{st:2,q:'m7'},{st:7,q:'7'},{st:0,q:'maj7'},{st:5,q:'7'},{st:11,q:'m7b5'},{st:4,q:'7'}], scales:[{st:0,type:'major'},{st:9,type:'minor'}],
+      note:'循環コードにセカンダリードミナントを挟んだ、ジャズソウルの名曲。' },
+    { id:'std_marunouchi', title:'丸の内サディスティック', artist:'椎名林檎', degrees:['IVmaj7','III7','vim7','I7','IV','V','Imaj7','iiim7','IV','V','Imaj7','III7'], fixedLength:true, tags:['定番曲','おしゃれ','ジャジー'],
+      chords:[{st:5,q:'maj7'},{st:4,q:'7'},{st:9,q:'m7'},{st:0,q:'7'},{st:5,q:''},{st:7,q:''},{st:0,q:'maj7'},{st:4,q:'m7'},{st:5,q:''},{st:7,q:''},{st:0,q:'maj7'},{st:4,q:'7'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'Aメロ（丸サ進行の由来部分）とBメロを通しで収録。' },
+    { id:'std_watermelonman', title:'Watermelon Man', artist:'Herbie Hancock', degrees:['I7','IV9','I7','IV9'], fixedLength:true, tags:['定番曲','ファンク','ブルージー'],
+      chords:[{st:0,q:'7'},{st:5,q:'9'},{st:0,q:'7'},{st:5,q:'9'}], scales:[{st:0,type:'mixolydian'},{st:0,type:'blues'}],
+      note:'ヘッドハンターズ版で有名なファンクブルース。I7-IV9のヴァンプでノリよく。' },
+    { id:'std_cantaloupeisland', title:'Cantaloupe Island', artist:'Herbie Hancock', degrees:['i7','bVI9','i7','bVI9','bVIm7','vm7'], fixedLength:true, tags:['定番曲','ファンク','ジャジー'],
+      chords:[{st:0,q:'m7'},{st:8,q:'9'},{st:0,q:'m7'},{st:8,q:'9'},{st:8,q:'m7'},{st:7,q:'m7'}], scales:[{st:0,type:'dorian'},{st:0,type:'minorPentatonic'}],
+      note:'i7-bVI9の主ヴァンプに、一段下げて色を変えるブリッジ（bVIm7-vm7）まで収録。' },
+    { id:'std_spain', title:'Spain', artist:'Chick Corea', degrees:['IVmaj7','III7','iim7','V7','Imaj7','IVmaj7','viidim7','III7','VI7'], fixedLength:true, tags:['定番曲','ジャジー','壮大'],
+      chords:[{st:5,q:'maj7'},{st:4,q:'7'},{st:2,q:'m7'},{st:7,q:'7'},{st:0,q:'maj7'},{st:5,q:'maj7'},{st:11,q:'dim7'},{st:4,q:'7'},{st:9,q:'7'}], scales:[{st:0,type:'major'},{st:0,type:'harmonicMinor'}],
+      note:'D長調とB短調を行き来する代表テーマを9コードで収録。冒頭のロドリーゴ「アランフエス協奏曲」引用部は含まず。' },
+    { id:'std_superstition', title:'Superstition', artist:'Stevie Wonder', degrees:['I7','I7','V7','bVI7','V7','IV7','IV7','I7'], fixedLength:true, tags:['定番曲','ファンク','ブルージー'],
+      chords:[{st:0,q:'7'},{st:0,q:'7'},{st:7,q:'7'},{st:8,q:'7'},{st:7,q:'7'},{st:5,q:'7'},{st:5,q:'7'},{st:0,q:'7'}], scales:[{st:0,type:'blues'},{st:0,type:'dorian'}],
+      note:'ヴァースのワンコード・ヴァンプからコーラスの半音降下進行までを収録。#9・b5系のオルタード・テンションは近い7thに簡略化。' },
+    { id:'std_sirduke', title:'Sir Duke', artist:'Stevie Wonder', degrees:['I','VI','bVI','V7','IV9','III9','biii9','ii9','biii9','III9','IV9','V7','I','bVm7','IVmaj7','I','iim7','V7'], fixedLength:true, tags:['定番曲','ファンク','王道'],
+      chords:[{st:0,q:''},{st:9,q:'m'},{st:8,q:''},{st:7,q:'7'},{st:5,q:'9'},{st:4,q:'9'},{st:3,q:'9'},{st:2,q:'9'},{st:3,q:'9'},{st:4,q:'9'},{st:5,q:'9'},{st:7,q:'7'},{st:0,q:''},{st:6,q:'m7'},{st:5,q:'maj7'},{st:0,q:''},{st:2,q:'m7'},{st:7,q:'7'}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'ヴァース→半音でトライトーン代理を連ねるブリッジ→コーラスまで通しで収録。オンコード表記は近い形に簡略化。' },
+    { id:'std_treasure', title:'Treasure', artist:'Bruno Mars', degrees:['vi','IV','I','V'], fixedLength:true, tags:['定番曲','ファンク','ダンス'],
+      chords:[{st:9,q:'m'},{st:5,q:''},{st:0,q:''},{st:7,q:''}], scales:[{st:0,type:'major'},{st:0,type:'majorPentatonic'}],
+      note:'80年代ディスコファンクへのオマージュ。ノリの良いダンスグルーヴ。' }
+  ];
+
+  const BUILTIN_TAGS = ['定番曲','王道','切ない','エモい','おしゃれ','ジャジー','ブルージー','疾走感','ノスタルジック','ミステリアス','チル','壮大','ダーク','ファンク','ラテン','ゴスペル','ダンス'];
+
+  // Keyword dictionary for the lyrics/mood-text analyzer. Each tag maps to words/phrases
+  // whose presence in the pasted text counts as a hit toward that mood tag.
+  const MOOD_KEYWORDS = {
+    '王道':      ['青春','夢','仲間','未来','希望','前へ','歩き出す','笑顔','頑張','一緒に','明日','光','始まり','旅立ち'],
+    '切ない':    ['切ない','涙','別れ','失恋','悲し','寂し','さよなら','泣','届かない','遠く','忘れられない','想い出','思い出','雨','冬','会いたい'],
+    'エモい':    ['エモ','叫','全力','痛い','心が','震え','溢れ','熱く','込み上げ','胸が'],
+    'おしゃれ':  ['おしゃれ','夜の街','カフェ','ネオン','都会','大人の','シティ','ドライブ','煙草','グラス'],
+    'ジャジー':  ['ジャズ','バー','シガー','スウィング','ブルーノート','大人の夜'],
+    'ブルージー': ['ブルース','渋い','酒場','苦い','孤独','ため息'],
+    '疾走感':    ['走る','走り出す','走り抜け','駆け出す','駆け抜け','疾走','加速','風を切','全速力','スピード','飛び出す'],
+    'ノスタルジック': ['懐かし','昔','幼い','故郷','夏休み','子供の頃','セピア','あの日','古い写真','校庭','夕焼け'],
+    'ミステリアス': ['謎','闇夜','不思議','幻','夢の中','秘密','影'],
+    'チル':      ['まったり','リラックス','ゆったり','夜風','静かな','眠り','穏やか','微睡み','波の音'],
+    '壮大':      ['壮大','広がる','大空','宇宙','世界中','果てしない','地平線','銀河'],
+    'ダーク':    ['闇','絶望','恐怖','冷たい','壊れ','狂'],
+    'ファンク':  ['グルーヴ','ノリ','踊り出す','ファンキー'],
+    'ラテン':    ['情熱','太陽','南国','サンバ','ラテン','トロピカル'],
+    'ゴスペル':  ['祈り','救い','神様','教会','奇跡'],
+    'ダンス':    ['踊る','ビート','クラブ','ダンスフロア','DJ']
+  };
+
+  function countOccurrences(text, kw){
+    if(!kw) return 0;
+    let count = 0, idx = 0;
+    while((idx = text.indexOf(kw, idx)) !== -1){ count++; idx += kw.length; }
+    return count;
+  }
+
+  // Scores every mood tag by how many times its keywords appear in the pasted text,
+  // so a chorus repeating "涙" three times outranks a single incidental mention elsewhere.
+  function analyzeMoodText(text){
+    const results = [];
+    Object.keys(MOOD_KEYWORDS).forEach(tag=>{
+      let score = 0;
+      const matched = [];
+      MOOD_KEYWORDS[tag].forEach(kw=>{
+        const c = countOccurrences(text, kw);
+        if(c > 0){ score += c; matched.push(kw); }
+      });
+      if(score > 0) results.push({ tag: tag, score: score, matched: matched });
+    });
+    results.sort((a,b)=> b.score - a.score);
+    return results;
+  }
+
+  const STATE_KEY = 'progressionFinder_state_v1';
+  const CUSTOM_KEY = 'progressionFinder_custom_v1';
+
+  let state = { rootPc: 0, activeTags: [], patternLength: 4 };
+  try{
+    const saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
+    if(saved && typeof saved.rootPc === 'number' && Array.isArray(saved.activeTags)){
+      state.rootPc = saved.rootPc;
+      state.activeTags = saved.activeTags;
+      if(saved.patternLength === 4 || saved.patternLength === 8) state.patternLength = saved.patternLength;
+    }
+  }catch(e){ /* ignore */ }
+
+  let customProgressions = [];
+  try{
+    const savedCustom = JSON.parse(localStorage.getItem(CUSTOM_KEY) || 'null');
+    if(Array.isArray(savedCustom)) customProgressions = savedCustom;
+  }catch(e){ /* ignore */ }
+
+  function saveState(){
+    try{ localStorage.setItem(STATE_KEY, JSON.stringify(state)); }catch(e){ /* storage unavailable */ }
+  }
+  function saveCustom(){
+    try{ localStorage.setItem(CUSTOM_KEY, JSON.stringify(customProgressions)); }catch(e){ /* storage unavailable */ }
+  }
+
+  function allProgressions(){
+    return PROGRESSIONS.concat(customProgressions);
+  }
+
+  function allTags(){
+    const tags = BUILTIN_TAGS.slice();
+    customProgressions.forEach(p=>{
+      p.tags.forEach(t=>{ if(tags.indexOf(t) === -1) tags.push(t); });
+    });
+    return tags;
+  }
+
+  function chordName(rootPc, offsetSt, qualityKey){
+    const pc = ((rootPc + offsetSt) % 12 + 12) % 12;
+    return ROOT_NAMES[pc] + qualityKey;
+  }
+
+  function scaleEntries(prog){
+    if(prog.scales && prog.scales.length){
+      return prog.scales.map(s=>{
+        const info = SCALE_TYPES[s.type];
+        return {
+          text: ROOT_NAMES[((state.rootPc + s.st) % 12 + 12) % 12] + info.label,
+          family: FAMILY_LABEL[info.family],
+          notes: scaleNoteNames(state.rootPc, s.st, s.type)
+        };
+      });
+    }
+    if(prog.scaleTexts && prog.scaleTexts.length) return prog.scaleTexts.map(t=>({ text:t, family:null, notes:null }));
+    return [];
+  }
+
+  // Extra "always safe" pentatonic options shown only in the expanded detail view,
+  // skipped when already covered by the progression's own scale picks.
+  function bonusScaleEntries(prog){
+    const existing = new Set((prog.scales || []).map(s => s.st + ':' + s.type));
+    const candidates = [{st:0,type:'majorPentatonic'},{st:0,type:'minorPentatonic'}];
+    return candidates
+      .filter(c => !existing.has(c.st + ':' + c.type))
+      .map(c=>{
+        const info = SCALE_TYPES[c.type];
+        return {
+          text: ROOT_NAMES[((state.rootPc + c.st) % 12 + 12) % 12] + info.label,
+          family: FAMILY_LABEL[info.family],
+          notes: scaleNoteNames(state.rootPc, c.st, c.type)
+        };
+      });
+  }
+
+  // Cyclically re-samples an array to the target length, so a 4-item loop shown at length 8
+  // just plays through twice, and an 8-item phrase shown at length 4 gives its first half.
+  function resample(arr, length){
+    const out = [];
+    for(let i = 0; i < length; i++) out.push(arr[i % arr.length]);
+    return out;
+  }
+
+  function filteredProgressions(){
+    const list = allProgressions();
+    if(state.activeTags.length === 0) return list;
+    return list.filter(p => p.tags.some(t => state.activeTags.includes(t)));
+  }
+
+  function parseChordToken(tok){
+    const m = tok.trim().match(/^([A-Ga-g])([#b]?)(.*)$/);
+    if(!m) return null;
+    const rootKey = m[1].toUpperCase() + m[2];
+    if(!(rootKey in NOTE_PC)) return null;
+    const quality = m[3].trim();
+    if(!VALID_QUALITIES.has(quality)) return null;
+    return { pc: NOTE_PC[rootKey], q: quality };
+  }
+
+  const rootGrid = document.getElementById('rootGrid');
+  const tagRow = document.getElementById('tagRow');
+  const cardsGrid = document.getElementById('cardsGrid');
+  const resultCount = document.getElementById('resultCount');
+  const lengthToggle = document.getElementById('lengthToggle');
+  const customBaseRoot = document.getElementById('customBaseRoot');
+  const customTitle = document.getElementById('customTitle');
+  const customChords = document.getElementById('customChords');
+  const customTags = document.getElementById('customTags');
+  const customScale = document.getElementById('customScale');
+  const customAddBtn = document.getElementById('customAddBtn');
+  const customParseStatus = document.getElementById('customParseStatus');
+  const customSuccess = document.getElementById('customSuccess');
+  const customToggleBtn = document.getElementById('customToggleBtn');
+  const customFormWrap = document.getElementById('customFormWrap');
+  const moodTextInput = document.getElementById('moodTextInput');
+  const moodAnalyzeBtn = document.getElementById('moodAnalyzeBtn');
+  const moodClearBtn = document.getElementById('moodClearBtn');
+  const moodResult = document.getElementById('moodResult');
+
+  customToggleBtn.addEventListener('click', ()=>{
+    const isHidden = customFormWrap.hasAttribute('hidden');
+    if(isHidden){
+      customFormWrap.removeAttribute('hidden');
+      customToggleBtn.textContent = '－ 閉じる';
+      customTitle.focus();
+    } else {
+      customFormWrap.setAttribute('hidden', '');
+      customToggleBtn.textContent = '＋ 自分の進行を登録';
+    }
+  });
+
+  function renderRootGrid(){
+    rootGrid.innerHTML = '';
+    ROOT_NAMES.forEach((name, pc)=>{
+      const btn = document.createElement('button');
+      btn.className = 'root-btn' + (pc === state.rootPc ? ' active' : '');
+      btn.type = 'button';
+      btn.textContent = name;
+      btn.addEventListener('click', ()=>{
+        state.rootPc = pc;
+        saveState();
+        renderRootGrid();
+        renderCards();
+      });
+      rootGrid.appendChild(btn);
+    });
+  }
+
+  function renderCustomBaseRootOptions(){
+    customBaseRoot.innerHTML = '';
+    ROOT_NAMES.forEach((name, pc)=>{
+      const opt = document.createElement('option');
+      opt.value = String(pc);
+      opt.textContent = name + 'で入力';
+      customBaseRoot.appendChild(opt);
+    });
+    customBaseRoot.value = String(state.rootPc);
+  }
+
+  function renderTagRow(){
+    tagRow.innerHTML = '';
+    allTags().forEach(tag=>{
+      const chip = document.createElement('button');
+      chip.className = 'tag-chip' + (state.activeTags.includes(tag) ? ' active' : '');
+      chip.type = 'button';
+      chip.textContent = tag;
+      chip.addEventListener('click', ()=>{
+        const idx = state.activeTags.indexOf(tag);
+        if(idx === -1) state.activeTags.push(tag);
+        else state.activeTags.splice(idx, 1);
+        saveState();
+        renderTagRow();
+        renderCards();
+      });
+      tagRow.appendChild(chip);
+    });
+  }
+
+  function renderLengthToggle(){
+    Array.from(lengthToggle.querySelectorAll('button')).forEach(btn=>{
+      btn.classList.toggle('active', Number(btn.dataset.len) === state.patternLength);
+    });
+  }
+
+  function makeScaleBadge(s){
+    const badge = document.createElement('span');
+    badge.className = 'scale-badge' + (s.family === 'マイナーキー' ? ' is-minor' : s.family === 'メジャーキー' ? ' is-major' : '');
+    if(s.family){
+      const fam = document.createElement('span');
+      fam.className = 'scale-family';
+      fam.textContent = s.family;
+      badge.appendChild(fam);
+    }
+    badge.appendChild(document.createTextNode(s.text));
+    return badge;
+  }
+
+  function buildCard(prog){
+    const card = document.createElement('article');
+    card.className = 'prog-card' + (prog.isCustom ? ' is-custom' : '');
+    card.dataset.id = prog.id;
+
+    const titleRow = document.createElement('div');
+    titleRow.className = 'prog-title-row';
+    const title = document.createElement('p');
+    title.className = 'prog-title';
+    title.textContent = prog.title;
+    titleRow.appendChild(title);
+    if(prog.isCustom){
+      const delBtn = document.createElement('button');
+      delBtn.className = 'custom-del';
+      delBtn.type = 'button';
+      delBtn.textContent = '×';
+      delBtn.title = '削除';
+      delBtn.addEventListener('click', ()=>{
+        customProgressions = customProgressions.filter(p => p.id !== prog.id);
+        saveCustom();
+        renderTagRow();
+        renderCards();
+      });
+      titleRow.appendChild(delBtn);
+    }
+    card.appendChild(titleRow);
+
+    if(prog.artist){
+      const artistEl = document.createElement('p');
+      artistEl.className = 'prog-artist';
+      artistEl.textContent = prog.artist;
+      card.appendChild(artistEl);
+    }
+
+    // Real songs with their own historically accurate chord count (fixedLength) always show
+    // their full changes, ignoring the 4/8 toggle meant for the generic theory loops.
+    const shownChords = prog.fixedLength ? prog.chords : resample(prog.chords, state.patternLength);
+    const shownDegrees = prog.fixedLength ? prog.degrees : resample(prog.degrees, state.patternLength);
+
+    const degreesEl = document.createElement('p');
+    degreesEl.className = 'prog-degrees';
+    degreesEl.textContent = shownDegrees.join(' → ');
+    card.appendChild(degreesEl);
+
+    const strip = document.createElement('div');
+    strip.className = 'chord-strip';
+    const chordNames = shownChords.map(c => chordName(state.rootPc, c.st, c.q));
+    chordNames.forEach((name, i)=>{
+      if(i > 0){
+        const arrow = document.createElement('span');
+        arrow.className = 'arrow';
+        arrow.textContent = '→';
+        strip.appendChild(arrow);
+      }
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.textContent = name;
+      strip.appendChild(chip);
+    });
+    card.appendChild(strip);
+
+    const scales = scaleEntries(prog);
+    const bonusScales = bonusScaleEntries(prog);
+    if(scales.length){
+      const scaleWrap = document.createElement('div');
+      scaleWrap.className = 'scale-wrap';
+      const label = document.createElement('span');
+      label.className = 'scale-label';
+      label.textContent = '使えるスケール:';
+      scaleWrap.appendChild(label);
+      scales.forEach(s=>{
+        scaleWrap.appendChild(makeScaleBadge(s));
+      });
+      card.appendChild(scaleWrap);
+
+      const moreBtn = document.createElement('button');
+      moreBtn.className = 'scale-more-btn';
+      moreBtn.type = 'button';
+      moreBtn.textContent = '＋ スケールの音を見る';
+      card.appendChild(moreBtn);
+
+      const details = document.createElement('div');
+      details.className = 'scale-details';
+      details.hidden = true;
+      scales.concat(bonusScales).forEach(s=>{
+        const row = document.createElement('div');
+        row.className = 'scale-detail-row';
+        row.appendChild(makeScaleBadge(s));
+        const notes = document.createElement('span');
+        notes.className = 'scale-notes';
+        notes.textContent = s.notes ? s.notes.join(' - ') : '（自由記述のためスケール構成音は未計算）';
+        row.appendChild(notes);
+        details.appendChild(row);
+      });
+      card.appendChild(details);
+
+      moreBtn.addEventListener('click', ()=>{
+        const isHidden = details.hidden;
+        details.hidden = !isHidden;
+        moreBtn.textContent = isHidden ? '－ 閉じる' : '＋ スケールの音を見る';
+      });
+    }
+
+    const tagsEl = document.createElement('div');
+    tagsEl.className = 'prog-tags';
+    prog.tags.forEach(t=>{
+      const span = document.createElement('span');
+      span.textContent = t;
+      tagsEl.appendChild(span);
+    });
+    card.appendChild(tagsEl);
+
+    if(prog.note){
+      const note = document.createElement('p');
+      note.className = 'prog-note';
+      note.textContent = prog.note;
+      card.appendChild(note);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'btn';
+    copyBtn.type = 'button';
+    copyBtn.textContent = 'コピー';
+    const copyMsg = document.createElement('span');
+    copyMsg.className = 'copy-msg';
+    copyBtn.addEventListener('click', ()=>{
+      const text = chordNames.join(', ');
+      const done = ()=>{
+        copyMsg.textContent = 'コピーしました';
+        setTimeout(()=>{ copyMsg.textContent = ''; }, 1800);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(done);
+      } else {
+        done();
+      }
+    });
+    actions.appendChild(copyBtn);
+    actions.appendChild(copyMsg);
+    card.appendChild(actions);
+
+    return card;
+  }
+
+  function renderCards(){
+    const list = filteredProgressions();
+    cardsGrid.innerHTML = '';
+    resultCount.textContent = list.length + ' 件の進行';
+    if(list.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = '該当する進行がありません。タグを見直してください。';
+      cardsGrid.appendChild(empty);
+      return;
+    }
+    list.forEach(prog=>{
+      cardsGrid.appendChild(buildCard(prog));
+    });
+  }
+
+  moodAnalyzeBtn.addEventListener('click', ()=>{
+    const text = moodTextInput.value.trim();
+    if(!text){
+      moodResult.textContent = '歌詞や雰囲気の文章を入力してください。';
+      return;
+    }
+    const results = analyzeMoodText(text);
+    if(results.length === 0){
+      moodResult.textContent = '該当する雰囲気キーワードが見つかりませんでした。下のタグから自分で選んでみてください。';
+      return;
+    }
+    const top = results.slice(0, 5);
+    state.activeTags = top.map(r => r.tag);
+    saveState();
+    renderTagRow();
+    renderCards();
+    moodResult.innerHTML = '検出したタグ: ' + top.map(r =>
+      '<span class="tag-hit">' + r.tag + '</span>（' + r.matched.join('・') + '）'
+    ).join(' ／ ');
+    tagRow.scrollIntoView({ behavior:'smooth', block:'center' });
+  });
+
+  moodClearBtn.addEventListener('click', ()=>{
+    moodTextInput.value = '';
+    moodResult.textContent = '';
+  });
+
+  lengthToggle.addEventListener('click', (e)=>{
+    const btn = e.target.closest('button[data-len]');
+    if(!btn) return;
+    state.patternLength = Number(btn.dataset.len);
+    saveState();
+    renderLengthToggle();
+    renderCards();
+  });
+
+  customAddBtn.addEventListener('click', ()=>{
+    customParseStatus.textContent = '';
+    customSuccess.textContent = '';
+
+    const title = customTitle.value.trim();
+    if(!title){
+      customParseStatus.textContent = '進行の名前を入力してください。';
+      return;
+    }
+
+    const tokens = customChords.value.split(/[,\s]+/).map(s=>s.trim()).filter(Boolean);
+    if(tokens.length < 2 || tokens.length > 8){
+      customParseStatus.textContent = 'コードは2〜8個、カンマまたはスペース区切りで入力してください。';
+      return;
+    }
+
+    const parsed = [];
+    for(const tok of tokens){
+      const p = parseChordToken(tok);
+      if(!p){
+        customParseStatus.textContent = 'コードを認識できませんでした: "' + tok + '"';
+        return;
+      }
+      parsed.push(p);
+    }
+
+    const baseRootPc = Number(customBaseRoot.value);
+    const chords = parsed.map(p => ({ st: ((p.pc - baseRootPc) % 12 + 12) % 12, q: p.q }));
+    const degrees = parsed.map(p => ROOT_NAMES[p.pc] + p.q);
+
+    const tags = customTags.value.split(/[,、\s]+/).map(s=>s.trim()).filter(Boolean);
+    const scaleTexts = customScale.value.split(/[,、]/).map(s=>s.trim()).filter(Boolean);
+
+    customProgressions.push({
+      id: 'custom_' + Date.now() + '_' + Math.floor(Math.random()*1000),
+      title: title,
+      degrees: degrees,
+      tags: tags.length ? tags : ['マイ進行'],
+      chords: chords,
+      note: '',
+      scaleTexts: scaleTexts.length ? scaleTexts : undefined,
+      isCustom: true
+    });
+    saveCustom();
+
+    customTitle.value = '';
+    customChords.value = '';
+    customTags.value = '';
+    customScale.value = '';
+    customSuccess.textContent = '「' + title + '」を登録しました。';
+    setTimeout(()=>{ customSuccess.textContent = ''; }, 2500);
+
+    renderTagRow();
+    renderCards();
+  });
+
+  renderRootGrid();
+  renderCustomBaseRootOptions();
+  renderTagRow();
+  renderLengthToggle();
+  renderCards();
+})();
+</script>
